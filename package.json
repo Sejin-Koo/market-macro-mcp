@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node smoke.mjs",
-    "test:offline": "node test/kosis-meta-missing.offline.mjs"
+    "test:offline": "node test/kosis-meta-missing.offline.mjs && node test/health.offline.mjs"
   },
   "keywords": [
     "mcp",
