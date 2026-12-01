@@ -70,3 +70,10 @@ SMOKE_ENV_FILE=/경로/keys.env node smoke.mjs rtms_get_deals   # 일부 도구�
 ```
 
 배포: Vercel(`vercel.json` — 리전 icn1, 함수 최대 60초).
+
+## 원천 장애 자동 차단(2026-12-01 — 한전만)
+
+- 한전 도구(kepco_get_data·kepco_get_codes·kepco_search_contracts)가 원천 장애(연결 실패·5xx·HTML '잘못된 접근'·시간 초과)로 연달아 2번(`HEALTH_DOWN_AFTER`) 끝나면 '장애'로 바꾸고, 그동안은 원천을 부르지 않고 `[SOURCE_DOWN]` 안내(시작 시각·대체 자료)를 바로 돌려준다. 잘못된 인자·키·한도 오류는 세지 않는다.
+- 예약 실행 `/api/health`(vercel.json crons, 매일 00:07·12:07 UTC = 09:07·21:07 KST)가 장애 상태일 때만 코드표 1회를 불러 성공하면 '정상'으로 되돌린다. 같은 원천은 1시간 안에 다시 확인하지 않는다(인증 없이 열려 있어도 원천 호출은 시간당 1회 이하). 정상 호출이 한 번 성공해도 바로 정상으로 돌아간다.
+- 상태는 Upstash Redis(업무 에이전트 중계 서버와 같은 저장소 `agent-relay-usage`, 접두어 KV) 키 `mm:health:kepco` — 상태·바뀐 시각·연속 실패·마지막 성공·마지막 예약 확인·이력 20건. `macro_api_status`의 `원천장애_자동차단`에서 본다. 저장소 환경변수가 없으면 꺼진다.
+- 시험: `node test/health.offline.mjs`.

@@ -1,8 +1,19 @@
 {
-  "regions": ["icn1"],
+  "regions": [
+    "icn1"
+  ],
   "functions": {
     "api/mcp.js": {
       "maxDuration": 60
+    },
+    "api/health.js": {
+      "maxDuration": 30
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/health",
+      "schedule": "7 0,12 * * *"
+    }
+  ]
 }
