@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node smoke.mjs",
-    "test:offline": "node test/kosis-merger.offline.mjs && node test/kosis-meta-missing.offline.mjs && node test/health.offline.mjs && node test/rtms-region-reorg.offline.mjs"
+    "test:offline": "node test/kosis-merger.offline.mjs && node test/kosis-meta-missing.offline.mjs && node test/health.offline.mjs && node test/rtms-region-reorg.offline.mjs && node test/redirect-cookie.offline.mjs"
   },
   "keywords": [
     "mcp",
