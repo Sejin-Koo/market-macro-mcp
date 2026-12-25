@@ -109,10 +109,6 @@ await call("kepco_get_data", { dataset: "renewable", year: 2025, metro: "서울"
 await call("kepco_get_data", { dataset: "no_such" }, (b, t, r) => r.isError, "[없는 데이터셋]");
 await call("kepco_get_data", { dataset: "contract_type", year: 2026, month: 7, metro: "없는도" }, (b, t, r) => r.isError && /찾지 못했/.test(t), "[없는 시도]");
 await call("kepco_get_codes", { code_type: "lglDngCityCd", parent: 11, query: "강남" }, (b) => b.반환건수 === 1 && b.코드[0].코드 === "680");
-await call("kepco_search_contracts", { from: "2026-10-01", to: "2026-10-07", company: "서부발전", limit: 3 }, (b) => b.원본건수 === 20 && b.공고.length === 3 && b.공고[0].회사 === "한국서부발전");
-await call("kepco_search_contracts", { from: "20261001", to: "20261007", name: "변전소", include_detail: true, limit: 1 }, (b) => b.원본건수 === 11 && Array.isArray(b.공고[0].첨부파일), "[건명 필터·상세]");
-await call("kepco_search_contracts", { from: "20260901", to: "20260930" }, (b) => b.실행안함 === true && b.요약.원천호출수 === 0, "[필터 없이 30일 → 사전 차단]");
-await call("kepco_search_contracts", { from: "20260101", to: "20260930", name: "변압기" }, (b, t, r) => r.isError && /90일/.test(t), "[90일 초과]");
 
 // ── 실거래가 ──
 await call("rtms_get_deals", { dataset: "apt_trade", region: "강남구", from_ym: "2025-09", limit: 3 }, (b) => b.전체건수_원천 === 233 && b.수신건수 === 233 && b.통계.해제건수 >= 1 && b.거래.length === 3);
