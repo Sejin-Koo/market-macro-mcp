@@ -16,7 +16,6 @@
 | `kosis_get_data` | KOSIS | 수치 조회(사전 검사 포함). `org_id`, `tbl_id`, `prd_se`, `start`/`end` 또는 `recent`, `items`, `objL1`~`objL8` |
 | `kepco_get_data` | 한전 전력데이터 개방포털 | 11개 데이터셋(`dataset`), `year`, `month`, `metro`, `city`(코드 또는 이름) + 데이터셋별 코드 필터 |
 | `kepco_get_codes` | 한전 공통코드 | 지역(두 체계)·계약종별·산업분류·발전원·복지할인 코드 |
-| `kepco_search_contracts` | 한전 SRM 전자입찰 | 한전·발전자회사 입찰공고. `from`, `to`(≤90일), `company`, `name`, `progress_state` |
 | `rtms_get_deals` | 국토교통부 실거래가 | 아파트 매매·전월세, 상업업무용, 토지. `dataset`, `lawd_cd` 또는 `region`, `from_ym`~`to_ym`, `count_only` |
 | `rtms_find_region` | 행안부 법정동코드 | 시군구 이름 → LAWD_CD(구가 있는 시는 하위 구로 펼침) |
 | `holiday_get_days` | 한국천문연구원 특일정보 | 공휴일·국경일·기념일·24절기·잡절, `check_date` 영업일 확인 |
@@ -51,7 +50,7 @@
 **한국전력** — 지역코드 두 체계(법정동: 서울 11·부산 26·경기 41·강남구 680 / 한전: 서울 11·부산 21·경기 31·강남구 26). 업종별은 이름을 받음.
 2026-07 자료부터 광주(29)·전남(46)이 전남광주통합특별시(12)로 수록되고, 산업분류별 2026-07은 시군구가 `XXX`로 마스킹돼 광주·전남을 나눌 수 없음. 전북은 52, 강원은 51.
 시도 생략 시 응답이 JSON 객체 2개를 이어 붙인 형태(`{"totData":…}{"data":…}`). 0건·미수록 월·없는 코드는 모두 HTTP 404. month는 두 자리. 가끔 HTTP 401 `{}`(재시도하면 정상).
-신재생에너지는 metroCd 필터가 항상 404라 서버가 전국을 받아 거름(10~34초). 전자입찰은 최대 90일, 30일 무필터 9MB·53초라 서버가 무필터 14일로 제한.
+신재생에너지는 metroCd 필터가 항상 404라 서버가 전국을 받아 거름(10~34초). 전자입찰 도구(kepco_search_contracts)는 원천 장애가 잦아 2026-12-26 뺐다(사용자 결정).
 월별 자료는 2026-07(요금청구방식 2026-08)까지.
 
 **국토교통부 실거래가** — 승인 4종: 아파트 매매(상세)·아파트 전월세·상업업무용 매매·토지 매매. 오피스텔·연립다세대·단독다가구(매매·전월세)·아파트 매매(기본)·분양권전매·공장창고는 미승인(403 SERVICE_KEY_IS_NOT_REGISTERED_ERROR).
@@ -73,7 +72,7 @@ SMOKE_ENV_FILE=/경로/keys.env node smoke.mjs rtms_get_deals   # 일부 도구�
 
 ## 원천 장애 자동 차단(2026-12-01 — 한전만)
 
-- 한전 도구(kepco_get_data·kepco_get_codes·kepco_search_contracts)가 원천 장애(연결 실패·5xx·HTML '잘못된 접근'·시간 초과)로 연달아 2번(`HEALTH_DOWN_AFTER`) 끝나면 '장애'로 바꾸고, 그동안은 원천을 부르지 않고 `[SOURCE_DOWN]` 안내(시작 시각·대체 자료)를 바로 돌려준다. 잘못된 인자·키·한도 오류는 세지 않는다.
+- 한전 도구(kepco_get_data·kepco_get_codes)가 원천 장애(연결 실패·5xx·HTML '잘못된 접근'·시간 초과)로 연달아 2번(`HEALTH_DOWN_AFTER`) 끝나면 '장애'로 바꾸고, 그동안은 원천을 부르지 않고 `[SOURCE_DOWN]` 안내(시작 시각·대체 자료)를 바로 돌려준다. 잘못된 인자·키·한도 오류는 세지 않는다.
 - 예약 실행 `/api/health`(vercel.json crons, 매일 00:07·12:07 UTC = 09:07·21:07 KST)가 장애 상태일 때만 코드표 1회를 불러 성공하면 '정상'으로 되돌린다. 같은 원천은 1시간 안에 다시 확인하지 않는다(인증 없이 열려 있어도 원천 호출은 시간당 1회 이하). 정상 호출이 한 번 성공해도 바로 정상으로 돌아간다.
 - 상태는 Upstash Redis(업무 에이전트 중계 서버와 같은 저장소 `agent-relay-usage`, 접두어 KV) 키 `mm:health:kepco` — 상태·바뀐 시각·연속 실패·마지막 성공·마지막 예약 확인·이력 20건. `macro_api_status`의 `원천장애_자동차단`에서 본다. 저장소 환경변수가 없으면 꺼진다.
 - 시험: `node test/health.offline.mjs`.
