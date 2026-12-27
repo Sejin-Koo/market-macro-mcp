@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { judgeBusinessDay as j } from "../lib/server.js";
+const r = (d, n) => ({ _ymd: d, 이름: n, 공휴일여부: true });
+const H = [r("20261225", "기독탄신일"), r("20270101", "1월1일"), r("20270206", "설날"), r("20270208", "대체공휴일")];
+assert.equal(j("20270101", H, [2027]).영업일, false);
+assert.equal(j("20261231", H, [2026, 2027]).다음영업일, "2027-01-04");
+assert.equal(j("20261228", H, [2026, 2027]).영업일, true);
+assert.match(j("20270206", H, [2027]).사유, /설날/);
+const o = j("20290213", [], []);
+assert.equal(o.영업일, null); assert.equal(o.다음영업일, null); assert.ok(o.안내);
+assert.equal(j("20290210", [], []).영업일, false);
+const e = j("20281229", [], [2028]);
+assert.equal(e.영업일, true); assert.equal(e.다음영업일, null);
+console.log("통과");
